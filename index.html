@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The building that was my 2026</title>
+<meta name="description" content="A year as a building at night. Every window is a day. The lit ones are the days I built something.">
+<style>
+:root {
+  --sky: #0c1322; --sky-low: #223150; --wall: #18213a; --wall-edge: #2c3a5c;
+  --dark: #243153; --lamp: #ffc767; --ink: #f2ecdf; --soft: #a9b4cd; --mark: #7fe0c3;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: linear-gradient(var(--sky), var(--sky-low) 92%); background-attachment: fixed;
+  color: var(--ink); font: 16px/1.5 var(--sans);
+}
+main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); height: 100dvh; min-height: 600px; }
+#stage { min-width: 0; min-height: 0; display: flex; padding: 14px 0 0 14px; }
+#house { width: 100%; height: 100%; display: block; touch-action: manipulation; cursor: pointer; }
+#side { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 28px 40px 28px 26px; min-height: 0; }
+h1 { font: 600 clamp(28px, 3.1vw, 46px)/1.08 var(--serif); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+#lead { margin: 0; color: var(--soft); max-width: 44ch; }
+#card { background: rgba(9, 14, 27, .62); border-radius: 14px; overflow: hidden; flex: none; }
+#view { display: block; width: 100%; height: clamp(120px, 24vh, 230px); background: #101931; }
+#text { padding: 14px 18px 18px; min-height: 150px; }
+#when { margin: 0; font-size: 14px; color: var(--mark); font-variant-numeric: tabular-nums; }
+#what { margin: 2px 0 6px; font: 600 21px/1.25 var(--serif); }
+#why { margin: 0; color: #d6dbe8; max-width: 52ch; }
+#keys { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button {
+  font: 600 15px/1 var(--sans); color: var(--ink); background: #2a385c; border: 0; border-radius: 10px;
+  min-height: 44px; padding: 0 16px; cursor: pointer;
+}
+button:hover { background: #34456f; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+#play { background: var(--lamp); color: #241a06; }
+#play:hover { background: #ffd58c; }
+#foot { margin: 0; font-size: 13px; color: var(--soft); max-width: 56ch; }
+.win { transition: fill .5s; }
+.off .win.on { fill: #243153 !important; }
+.off .win.last { fill: var(--lamp) !important; }
+#lift { transition: transform .55s cubic-bezier(.4, 0, .2, 1); }
+.quick #lift { transition: none; }
+@media (max-width: 820px) {
+  main { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
+  #side { display: contents; }
+  h1 { order: 0; padding: 14px 16px 0; font-size: 26px; }
+  #lead { order: 1; padding: 4px 16px 0; font-size: 14px; line-height: 1.4; }
+  #stage { order: 2; height: 43dvh; min-height: 330px; padding: 4px 4px 0; }
+  #card { order: 3; margin: 0 12px; }
+  #view { height: 112px; }
+  #text { padding: 10px 14px 12px; min-height: 166px; }
+  #what { font-size: 19px; }
+  #why { font-size: 15px; line-height: 1.42; }
+  #keys { order: 4; padding: 10px 12px; gap: 8px; }
+  #keys button { flex: 1 1 28%; padding: 0 8px; }
+  #foot { order: 5; padding: 6px 16px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .win, #lift { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage"><svg id="house" role="img" aria-label="A building at night with twelve floors, one for each month of 2026. Each window is a day, lit when I committed code that day."></svg></div>
+  <div id="side">
+    <h1>The building that was my 2026</h1>
+    <p id="lead">Twelve floors, one for each month. Every window is a day. The light is on if I built something.</p>
+    <div id="card">
+      <svg id="view" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div id="text" aria-live="polite"><p id="when"></p><p id="what"></p><p id="why"></p></div>
+    </div>
+    <div id="keys">
+      <button id="play">Play the year</button>
+      <button id="back" aria-label="Earlier memory">Down</button>
+      <button id="next" aria-label="Later memory">Up</button>
+      <button id="dim">Switch off the empty rooms</button>
+    </div>
+    <p id="foot">The lights are my real commit counts, one number a day. I look after buildings for a living, and I wrote the code with Claude, an AI coding tool. The mistakes are mine.</p>
+  </div>
+</main>
+<script>
+"use strict";
+// commits on each day of 2026, 1 January first (Karachi time)
+const DAYS = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,1,0,0,0,4,4,0,0,0,0,0,0,39,14,17,1,0,43,40,60,50,23,19,0,12,12,36,22,2,0,14,57,36,11,32,28,8,11,35,9,39,6,22,0,8,1,14,27,17,2,10,20,9,26,49,8,1,23,55,67,78,46,1,2,0,8,2,13,19];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const LONG = [31,28,31,30,31,30,31,31,30,31,30,31];
+const START = LONG.map((_, m) => LONG.slice(0, m).reduce((a, b) => a + b, 0));
+const day = (m, d) => START[m - 1] + d - 1;
+const place = i => { let m = 11; while (START[m] > i) m--; return [m, i - START[m]]; };
+
+const MEMORIES = [
+  { at: day(1, 5), when: "January", art: "keys", what: "The ground floor is dark",
+    why: "I started the year in a new job: keeping an office building running. Power, cooling, lifts, leaks. I worked these days too. I just wrote nothing down." },
+  { at: day(7, 15), when: "The dark floors", art: "night", what: "What nobody reports",
+    why: "The most expensive thing I see at work is not a broken machine. It is a working AC in an empty room. Nothing breaks, so nobody says anything." },
+  { at: day(9, 11), art: "upload", what: "The first light",
+    why: "Two commits, both called \"Add files via upload\". A program that looks through a camera and asks one thing: is anybody in there?" },
+  { at: day(10, 29), art: "caption", what: "\"Room empty\"",
+    why: "My page showed a photo with \"room empty\" written under it. There was a person sitting in the photo. I fixed it the same day." },
+  { at: day(11, 12), art: "cable", what: "Sixty commits and one cable",
+    why: "In the afternoon every camera went silent. After a day full of changes to the code, the fault was the network cable." },
+  { at: day(11, 14), art: "chair", what: "The night the chairs were people",
+    why: "In the dark, an empty black chair scored 0.67 as a person. A real person scored 0.28. No threshold fixes that. What fixed it: a person moves within forty minutes, and a chair does not." },
+  { at: day(12, 9), art: "tank", what: "It learned to look at water",
+    why: "A cheap board and a distance sensor over the water tank. The same question as before: what is happening where nobody is looking?" },
+  { at: day(12, 24), art: "missed", what: "The one it missed",
+    why: "An AC ran all night in an empty room and my system said nothing. A technician told me, not the software. That was the most useful bug report of the year." },
+  { at: day(12, 28), art: "remote", what: "The first AC that obeyed",
+    why: "A few wires, an infrared LED, and a small board that had listened to the real remote. I sent \"off\", and the AC in my room went off." },
+  { at: day(12, 31), art: "door", what: "Top floor",
+    why: "Today, in one test room, the AC went off by itself after everybody had left. It also got two things wrong before lunch. Both are fixed. I am keeping the light on." }
+];
+
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const el = (n, a, to) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (to) to.appendChild(e); return e; };
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let G, wins = [], here = 2, chosen = MEMORIES[2].at, running = 0, sound = null;
+
+function light(n) {                       // more work, a warmer and brighter lamp
+  const t = Math.min(1, Math.sqrt(n / 60)), mix = (a, b) => Math.round(a + (b - a) * t);
+  return `rgb(${mix(196, 255)},${mix(138, 222)},${mix(58, 150)})`;
+}
+
+function build() {
+  const small = innerWidth <= 820;
+  // on a phone each floor has two rows of windows, so that they can be tapped
+  G = small ? { cols: 16, w: 15, h: 15, gx: 5, gy: 4, floor: 43, left: 62, W: 392 }
+            : { cols: 31, w: 17, h: 26, gx: 7, gy: 0, floor: 47, left: 128, W: 900 };
+  G.wide = G.cols * (G.w + G.gx) + 14; G.top = small ? 44 : 78; G.H = G.top + 12 * G.floor + (small ? 24 : 46);
+  const s = $("house"); s.innerHTML = ""; s.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); wins = [];
+  s.setAttribute("preserveAspectRatio", "xMidYMax meet");
+  const base = G.top + 12 * G.floor, x0 = G.left, shaft = small ? 14 : 24;
+  let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
+  for (let k = 0; k < (small ? 24 : 60); k++) el("circle", { cx: rnd() * G.W, cy: rnd() * base * .8, r: .5 + rnd() * .9, fill: "#dfe7ff", opacity: .25 + rnd() * .5 }, s);
+  for (let k = 0, x = -20; x < G.W; k++) {            // the city behind
+    const w = 30 + rnd() * 60, h = (.12 + rnd() * .3) * base;
+    el("rect", { x, y: base - h, width: w, height: h, fill: "#141d34" }, s); x += w + rnd() * 14;
+  }
+  el("rect", { x: 0, y: base, width: G.W, height: 60, fill: "#0a101d" }, s);
+  el("rect", { x: x0 - shaft - 8, y: G.top - 8, width: G.wide + shaft + 8, height: base - G.top + 8, fill: "var(--wall)" }, s);
+  el("rect", { x: x0 - shaft - 14, y: G.top - 14, width: G.wide + shaft + 20, height: 7, fill: "var(--wall-edge)" }, s);
+  // on the roof: a water tank, two outdoor units, an aerial
+  const ry = G.top - 14, u = small ? .55 : 1;
+  el("rect", { x: x0 + 30 * u, y: ry - 34 * u, width: 46 * u, height: 26 * u, rx: 4, fill: "#2c3a5c" }, s);
+  for (const q of [38, 64]) el("rect", { x: x0 + q * u, y: ry - 8 * u, width: 4 * u, height: 8 * u, fill: "#2c3a5c" }, s);
+  for (const q of [130, 176]) {
+    el("rect", { x: x0 + q * u, y: ry - 24 * u, width: 36 * u, height: 24 * u, rx: 2, fill: "#2c3a5c" }, s);
+    el("circle", { cx: x0 + (q + 14) * u, cy: ry - 12 * u, r: 8 * u, fill: "#18213a" }, s);
+  }
+  el("path", { d: `M${x0 + G.wide - 40 * u} ${ry}v${-46 * u}m${-9 * u} ${10 * u}h${18 * u}`, stroke: "#2c3a5c", "stroke-width": 2.5 * u, fill: "none" }, s);
+  el("circle", { cx: x0 + G.wide - 40 * u, cy: ry - 47 * u, r: 2.4 * u, fill: "#ff7a62" }, s);
+  el("rect", { x: x0 - shaft, y: G.top, width: shaft - 6, height: base - G.top, fill: "#0f1729" }, s);
+  G.y = m => G.top + (11 - m) * G.floor;
+  MONTHS.forEach((name, m) => {
+    const t = el("text", { x: x0 - shaft - 16, y: G.y(m) + G.floor / 2 + 4, "text-anchor": "end", fill: "#a9b4cd", "font-size": small ? 12 : 14, "font-family": "inherit" }, s);
+    t.textContent = small ? name.slice(0, 3) : name;
+    if (m) el("rect", { x: x0, y: G.y(m) + G.floor - 2, width: G.wide - 8, height: 1.2, fill: "#22304f" }, s);
+  });
+  DAYS.forEach((n, i) => {
+    const [m, d] = place(i), row = Math.floor(d / G.cols), col = d % G.cols;
+    const x = x0 + 6 + col * (G.w + G.gx), y = G.y(m) + (small ? 3 : 9) + row * (G.h + G.gy);
+    const e = el("rect", { x, y, width: G.w, height: G.h, rx: 1.5, fill: "var(--dark)", class: "win" }, s);
+    wins.push({ e, x, y, n });
+  });
+  for (const m of MEMORIES) {              // the windows with a story have a sill
+    const w = wins[m.at]; el("rect", { x: w.x - 1.5, y: w.y + G.h, width: G.w + 3, height: 2.6, fill: "var(--mark)" }, s);
+  }
+  G.ring = el("rect", { width: G.w + 7, height: G.h + 7, rx: 4, fill: "none", stroke: "#fff", "stroke-width": 2 }, s);
+  const lift = el("g", { id: "lift" }, s);
+  el("rect", { x: x0 - shaft + 1.5, y: 4, width: shaft - 9, height: G.floor - 9, rx: 2, fill: "#ffc767" }, lift);
+  el("rect", { x: x0 - shaft + (shaft - 6) / 2 - .6, y: 4, width: 1.2, height: G.floor - 9, fill: "#5b4212" }, lift);
+  G.lift = lift;
+}
+function lamps(upto) { wins.forEach((w, i) => { const on = w.n && i <= upto; w.e.setAttribute("fill", on ? light(w.n) : "var(--dark)"); w.e.classList.toggle("on", !!on); w.e.classList.toggle("last", i === 364); }); }
+function mark(i) { const w = wins[i]; G.ring.setAttribute("x", w.x - 3.5); G.ring.setAttribute("y", w.y - 3.5); G.lift.style.transform = `translateY(${G.y(place(i)[0])}px)`; chosen = i; }
+const date = i => { const [m, d] = place(i); return `${d + 1} ${MONTHS[m]}`; };
+const count = n => n ? `${n} commit${n > 1 ? "s" : ""}` : "no commits";
+
+function say(i) {
+  const k = MEMORIES.findIndex(m => m.at === i), m = MEMORIES[k]; mark(i);
+  $("when").textContent = m && m.when ? m.when : `${date(i)}, ${count(DAYS[i])}`;
+  if (k >= 0) { here = k; $("what").textContent = m.what; $("why").textContent = m.why; draw(m.art); return; }
+  here = MEMORIES.reduce((a, x, q) => x.at <= i ? q : a, 0);
+  const n = DAYS[i], c = place(i)[0];
+  $("what").textContent = n > 45 ? "A bright one" : n ? "The light was on" : "A dark window";
+  $("why").textContent = n > 45 ? "More than 45 changes in one day." : n ? "Something changed in the code that day."
+    : c < 8 ? "Before the first commit. A working day like any other, and no record of it." : "No commit. People are allowed to go home.";
+  draw(n ? "lamp" : "night");
+}
+function step(by) { stop(); $("house").classList.remove("off"); dimWord(); lamps(364);
+  const at = MEMORIES[here].at; let k = here + by; if (by < 0 && chosen > at) k = here;
+  say(MEMORIES[Math.max(0, Math.min(MEMORIES.length - 1, k))].at); }
+
+// ---- the year, played: a note for every lit window, higher for more work
+function note(n) {
+  if (!sound) return;
+  const scale = [196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3], f = scale[Math.min(9, Math.floor(Math.sqrt(n) * 1.15))];
+  const t = sound.currentTime, o = sound.createOscillator(), g = sound.createGain();
+  o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + .9);
+  o.connect(g).connect(sound.destination); o.start(t); o.stop(t + .95);
+}
+function stop() { cancelAnimationFrame(running); running = 0; $("play").textContent = "Play the year"; $("house").classList.remove("quick"); }
+function play() {
+  if (running) { stop(); lamps(364); say(chosen); return; }
+  try { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); } catch (e) { sound = null; }
+  $("house").classList.remove("off"); dimWord(); lamps(-1); $("play").textContent = "Stop"; draw("night");
+  $("what").textContent = "Mostly dark"; $("why").textContent = "Eight months of ordinary days.";
+  let i = -1, due = performance.now(), sum = 0;
+  const tick = now => {
+    while (now >= due && i < 364) {
+      i++; const n = DAYS[i]; sum += n;
+      if (n) { const e = wins[i].e; e.setAttribute("fill", light(n)); e.classList.add("on"); note(n); }
+      mark(i); $("when").textContent = `${date(i)}, ${sum.toLocaleString("en")} commits so far`;
+      if (i === day(9, 11)) { $("what").textContent = "There."; $("why").textContent = "The first light."; draw("lamp"); }
+      if (i === day(11, 5)) { $("what").textContent = "And then it does not stop"; $("why").textContent = "Every note is a day. Higher means more work."; }
+      due += i < day(9, 5) ? 22 : 150;       // the dark months pass quickly
+    }
+    if (i >= 364) { stop(); setTimeout(() => say(364), 900); return; }
+    running = requestAnimationFrame(tick);
+  };
+  running = requestAnimationFrame(tick);
+}
+function dimWord() { $("dim").textContent = $("house").classList.contains("off") ? "Turn them back on" : "Switch off the empty rooms"; }
+function dim() {
+  stop(); lamps(364); const off = $("house").classList.toggle("off"); dimWord(); mark(364);
+  if (!off) { say(364); return; }
+  $("when").textContent = "31 December, end of the day"; $("what").textContent = "One left on";
+  $("why").textContent = "That is all I ever wanted the software to do. The other days are finished, so their lights can go off. This one still has somebody in it."; draw("lamp");
+}
+
+// ---- one small picture for each memory
+function draw(kind) {
+  const v = $("view"), b = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}"/>`;
+  const l = (d, c, w = 3) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const t = (x, y, s, f, z = 13, a = "start") => `<text x="${x}" y="${y}" fill="${f}" font-size="${z}" font-family="Consolas, Menlo, monospace" text-anchor="${a}">${s}</text>`;
+  const ac = (x, y, on) => b(x, y, 104, 32, "#e8e6df", 6) + b(x + 8, y + 22, 88, on ? 6 : 3, on ? "#59637a" : "#b9b7ae", 2) + `<circle cx="${x + 94}" cy="${y + 10}" r="2.6" fill="${on ? "#4fe08c" : "#8c8a82"}"/>`
+    + (on ? [18, 42, 66, 88].map(q => l(`M${x + q} ${y + 40}q-7 11 0 21t0 21`, "#9fd4f2", 2.4)).join("") : "");
+  const room = (wall, floor) => b(0, 0, 400, 170, wall) + b(0, 136, 400, 34, floor);
+  const chair = (x, y, c) => b(x, y, 38, 44, c, 9) + b(x - 5, y + 47, 50, 10, c, 5) + l(`M${x + 20} ${y + 57}v14m-19 9l19-9 19 9`, c, 4);
+  const head = (x, y, c) => `<circle cx="${x}" cy="${y}" r="13" fill="${c}"/><path d="M${x - 26} ${y + 52}q0-36 26-36t26 36z" fill="${c}"/>`;
+  const art = {
+    keys: () => room("#1a2440", "#121a30") + `<circle cx="150" cy="70" r="24" stroke="#c9a45a" stroke-width="5" fill="none"/>`
+      + [[-28, 0], [0, 0], [28, 0]].map(([a], k) => `<g transform="rotate(${a} 150 92)">${b(145, 92, 10, 46, ["#d9d4c4", "#b88f48", "#9aa6bf"][k], 3)}${b(155, 118, 8, 5, ["#d9d4c4", "#b88f48", "#9aa6bf"][k])}${b(155, 128, 8, 5, ["#d9d4c4", "#b88f48", "#9aa6bf"][k])}</g>`).join("")
+      + b(238, 34, 78, 102, "#d9d4c4", 4) + b(262, 28, 30, 12, "#7b879f", 3) + [56, 72, 88, 104].map((y, k) => b(250, y, 8, 8, "#7b879f") + b(264, y + 2, [40, 34, 42, 28][k], 4, "#9aa3b5")).join(""),
+    night: () => room("#0f182d", "#0b1222") + b(250, 24, 96, 78, "#1c2a4b", 2) + `<circle cx="318" cy="48" r="13" fill="#e9e3cd"/>` + b(296, 24, 4, 78, "#0f182d") + ac(48, 30, true) + chair(190, 78, "#1d2947"),
+    upload: () => room("#1f2b49", "#151e36") + b(120, 40, 160, 92, "#0b1120", 6) + b(127, 47, 146, 78, "#e9ecf4", 2) + b(98, 132, 204, 9, "#aab3c6", 4) + l("M200 108V68m-17 16l17-17 17 17", "#2f7f68", 7),
+    caption: () => room("#1f2b49", "#151e36") + b(98, 14, 204, 144, "#ece7db", 3) + b(108, 24, 184, 100, "#2a3a60") + b(108, 104, 184, 20, "#1c2847") + head(176, 62, "#f0b56a") + b(150, 108, 60, 6, "#6b5230", 2) + b(210, 34, 72, 24, "#e8e6df", 5) + b(217, 49, 58, 3, "#b9b7ae", 1) + t(200, 146, "room empty", "#222b40", 17, "middle"),
+    cable: () => room("#1a2440", "#121a30") + b(40, 44, 128, 62, "#33415f", 5) + [0, 1, 2, 3].map(k => b(52 + k * 27, 72, 19, 18, "#0b1120", 2) + `<circle cx="${61 + k * 27}" cy="60" r="3" fill="${k === 3 ? "#ff7a62" : "#4fe08c"}"/>`).join("") + l("M400 150C330 160 320 90 236 88", "#e0b34d", 7) + b(206, 78, 34, 20, "#e8e6df", 3) + b(198, 82, 9, 12, "#c9a45a"),
+    chair: () => room("#0a1020", "#070c18") + chair(180, 46, "#2a3148") + `<rect x="158" y="32" width="84" height="110" fill="none" stroke="#ffd23f" stroke-width="3"/>` + b(158, 14, 106, 19, "#ffd23f") + t(164, 28, "person 0.67", "#1a1400", 14),
+    tank: () => room("#1a2440", "#121a30") + b(110, 34, 180, 116, "#2c3a5c", 8) + b(118, 84, 164, 58, "#3f8fc4", 4) + l("M118 86q20-9 41 0t41 0 41 0 41 0", "#8fd0f2", 4) + b(182, 20, 36, 18, "#2f7f68", 3) + [50, 60, 70].map((y, k) => l(`M${190 - k * 4} ${y}q10 6 ${20 + k * 8} 0`, "#ffc767", 2.4)).join(""),
+    missed: () => room("#131c34", "#0d1528") + ac(52, 26, true) + chair(92, 78, "#22304f") + b(258, 26, 72, 124, "#05080f", 10) + b(264, 36, 60, 100, "#1a2440", 3) + t(294, 82, "nothing", "#8b97b3", 12, "middle") + t(294, 98, "new", "#8b97b3", 12, "middle"),
+    remote: () => room("#1f2b49", "#151e36") + ac(258, 26, false) + b(52, 92, 84, 42, "#1f6f5a", 4) + b(62, 100, 26, 20, "#c4ccd9", 2) + [0, 1, 2, 3, 4].map(k => l(`M${96 + k * 8} 92q${6 + k * 3}-${26 + k * 4} ${34 + k * 2} ${-8 - k * 3}`, ["#e0b34d", "#ff7a62", "#7fe0c3", "#9fd4f2", "#d9d4c4"][k], 2.6)).join("") + `<circle cx="146" cy="76" r="8" fill="#b77cff"/>` + l("M164 70L246 48", "#b77cff", 2.6).replace("/>", ' stroke-dasharray="3 9"/>'),
+    door: () => room("#141d36", "#0d1528") + ac(52, 26, false) + b(262, 30, 62, 106, "#ffd792", 1) + `<path d="M262 136h62l34 34H234z" fill="#ffd792" opacity=".28"/><path d="M262 30l-26 10v106l26-10z" fill="#5a4630"/>` + chair(168, 74, "#22304f"),
+    lamp: () => room("#4a3a22", "#33271a") + `<circle cx="200" cy="66" r="62" fill="#ffc767" opacity=".22"/><circle cx="200" cy="66" r="36" fill="#ffc767" opacity=".35"/>` + l("M200 0v44", "#1d150b", 3) + `<path d="M176 62q0-22 24-22t24 22z" fill="#1d150b"/><circle cx="200" cy="66" r="9" fill="#fff3d6"/>` + b(120, 128, 160, 8, "#1d150b", 2) + b(172, 100, 56, 28, "#1d150b", 3)
+  };
+  v.innerHTML = art[kind]();
+}
+
+function tap(ev) {
+  const s = $("house"), p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM().inverse());
+  let best = -1, near = 1e9;
+  wins.forEach((w, i) => { let q = Math.hypot(w.x + G.w / 2 - p.x, w.y + G.h / 2 - p.y); if (MEMORIES.some(m => m.at === i)) q *= .8; if (q < near) { near = q; best = i; } });
+  if (near < G.floor) { stop(); s.classList.remove("off"); dimWord(); lamps(364); say(best); }
+}
+$("house").addEventListener("click", tap);
+$("play").onclick = play; $("next").onclick = () => step(1); $("back").onclick = () => step(-1); $("dim").onclick = dim;
+addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowRight") { e.preventDefault(); step(1); } if (e.key === "ArrowDown" || e.key === "ArrowLeft") { e.preventDefault(); step(-1); } });
+let was = innerWidth <= 820;
+addEventListener("resize", () => { if (was !== (innerWidth <= 820)) { was = !was; stop(); build(); lamps(364); say(chosen); } });
+build(); lamps(364); say(chosen);
+</script>
+</body>
+</html>
